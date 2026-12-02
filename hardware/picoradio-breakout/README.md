@@ -68,3 +68,7 @@ If you change the board in KiCad, export new Gerbers from KiCad instead: press *
 4. Order with the ready zip (above), or export your own Gerbers after changes.
 
 To regenerate after changing `generator/design.py` (pins, header positions): `python3 run_route.py && python3 chamfer.py && python3 write_kicad.py && python3 verify_files.py && python3 gerbers.py && python3 gerber_check.py` in `generator/` (needs Python 3 with matplotlib for the previews). The new files land in `generator/out/`; copy them over the ones here.
+
+## License
+
+The board design (everything in `hardware/`) is licensed under [CC BY-NC-SA 4.0](../LICENSE): free for personal, non-commercial use. You may make the board for yourself (ordering PCBs for your own use is fine), change it and share it, with credit and under the same licence. Selling boards, kits or finished radios needs written permission from the author (smulewsk@gmail.com). The firmware is MIT licensed separately.

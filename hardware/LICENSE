@@ -1,0 +1,36 @@
+picoradio breakout board - hardware design files
+Copyright (c) 2026 Sebastian Mulewski (smulewsk@gmail.com)
+
+Everything in this hardware/ folder - the KiCad schematic, PCB layout,
+symbol and footprint libraries, Gerber and drill files, the generator
+scripts and the pictures - is licensed under the
+
+    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+    License (CC BY-NC-SA 4.0)
+
+    Summary:    https://creativecommons.org/licenses/by-nc-sa/4.0/
+    Legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+The legal code at the link above is the binding text. In short:
+
+You may
+  - make the board for yourself (also order a few PCBs from a board house
+    such as JLCPCB for your own, non-commercial use),
+  - copy and share the design files,
+  - change the design and share your version,
+
+as long as you
+  - give credit: name the author (Sebastian Mulewski, picoradio) and link
+    to this licence, and say if you changed something;
+  - do not use it commercially: no selling of boards, kits or devices
+    built from this design, and no use in a paid product or service;
+  - share your changed design under the same licence (CC BY-NC-SA 4.0).
+
+Commercial use (for example selling boards, kits or finished radios) needs
+separate written permission from the author: smulewsk@gmail.com.
+
+The firmware in the rest of this repository (src/, web/, include/, ...)
+is licensed separately under the MIT License: see ../LICENSE.
+
+THE DESIGN IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. CHECK IT
+BEFORE MANUFACTURING; THE AUTHOR IS NOT LIABLE FOR ANY DAMAGE OR COSTS.

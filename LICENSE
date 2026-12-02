@@ -24,8 +24,9 @@ SOFTWARE.
 Third-party code
 
 This licence covers the Pico Radio sources in this repository (src/, web/,
-docs/, cmake/, include/, scripts). The libraries it builds with keep their own
-licences:
+docs/, cmake/, include/, scripts). It does not cover the hardware/ folder
+(breakout board design files): those are under CC BY-NC-SA 4.0, non-commercial,
+see hardware/LICENSE. The libraries it builds with keep their own licences:
 
 - Raspberry Pi Pico SDK                     BSD-3-Clause
 - lwIP (via the Pico SDK)                   BSD-3-Clause

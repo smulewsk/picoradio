@@ -477,7 +477,9 @@ The lettering is stored as outlines, so the logo looks the same without the font
 
 ## License
 
-Pico Radio is released under the [MIT License](LICENSE): use it, change it and share it, also commercially, as long as the copyright notice stays. The libraries it uses keep their own licences, listed at the end of [LICENSE](LICENSE). Note the Helix AAC decoder (RealNetworks RPSL / RCSL) and BTstack (free on Raspberry Pi chips only).
+- **Firmware** (everything except `hardware/`): [MIT License](LICENSE). Use it, change it and share it, also commercially, as long as the copyright notice stays.
+- **Breakout board** (`hardware/`: KiCad files, Gerbers, generator scripts): [CC BY-NC-SA 4.0](hardware/LICENSE), **non-commercial**. You may build the board for yourself, change it and share it with credit and under the same licence. Selling boards, kits or radios built from it needs written permission (smulewsk@gmail.com).
+- **Libraries** keep their own licences, listed at the end of [LICENSE](LICENSE). Note the Helix AAC decoder (RealNetworks RPSL / RCSL) and BTstack (free on Raspberry Pi chips only).
 
 ## Support
 
