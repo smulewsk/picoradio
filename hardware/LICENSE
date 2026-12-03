@@ -1,4 +1,4 @@
-picoradio breakout board - hardware design files
+picoradio hardware design files (breakout board, TOSLINK board)
 Copyright (c) 2026 Sebastian Mulewski (smulewsk@gmail.com)
 
 Everything in this hardware/ folder - the KiCad schematic, PCB layout,

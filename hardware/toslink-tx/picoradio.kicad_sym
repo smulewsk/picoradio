@@ -1,0 +1,21 @@
+(kicad_symbol_lib
+  (version 20231120)
+  (generator "picoradio-gen")
+  (generator_version "8.0")
+    (symbol "FCR684205T" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+      (property "Reference" "U" (at 0 6.35 0) (effects (font (size 1.27 1.27))))
+      (property "Value" "FCR684205T" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
+      (property "Footprint" "picoradio:Cliff_FCR684205T" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+      (property "Datasheet" "https://www.cliffuk.co.uk" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+      (property "Description" "TOSLINK optical transmitter, 16 Mbps, 2.7-5.5 V (Cliff OTJ-5)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+      (symbol "FCR684205T_0_1"
+        (rectangle (start -7.62 5.08) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))
+        (text "TOSLINK" (at 0 0 0) (effects (font (size 1.27 1.27))))
+      )
+      (symbol "FCR684205T_1_1"
+        (pin power_in line (at -10.16 2.54 0) (length 2.54) (name "Vcc" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+        (pin input line (at -10.16 0 0) (length 2.54) (name "Vin" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+        (pin power_in line (at -10.16 -2.54 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      )
+    )
+)

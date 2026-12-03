@@ -477,7 +477,7 @@ The lettering is stored as outlines, so the logo looks the same without the font
 
 Besides the analog DAC, the radio can send its audio to an amplifier, soundbar or receiver over an optical (TOSLINK) cable. Both outputs play at the same time, all three sources included.
 
-1. **Hardware:** a TOSLINK transmitter: DATA → GP21 (pin 27), VCC → 3V3, GND → GND. On the [breakout board](hardware/picoradio-breakout/README.md) that's the GP21 pin of the EXP header plus 3V3 / GND from the PWR header.
+1. **Hardware:** a TOSLINK transmitter: DATA → GP21 (pin 27), VCC → 3V3, GND → GND. A ready small board for the Cliff FCR684205T transmitter (with its bypass capacitor, goldpins and mounting holes) is in [`hardware/toslink-tx/`](hardware/toslink-tx/README.md). On the [breakout board](hardware/picoradio-breakout/README.md) that's the GP21 pin of the EXP header plus 3V3 / GND from the PWR header.
 2. **Switch it on:** *Settings → Audio → Optical output (S/PDIF)*, save, restart. It's off by default (`SPDIF_ENABLE`).
 
 How it works:
@@ -501,7 +501,7 @@ How it works:
 ## License
 
 - **Firmware** (everything except `hardware/`): [MIT License](LICENSE). Use it, change it and share it, also commercially, as long as the copyright notice stays.
-- **Breakout board** (`hardware/`: KiCad files, Gerbers, generator scripts): [CC BY-NC-SA 4.0](hardware/LICENSE), **non-commercial**. You may build the board for yourself, change it and share it with credit and under the same licence. Selling boards, kits or radios built from it needs written permission (smulewsk@gmail.com).
+- **Breakout board and TOSLINK board** (`hardware/`: KiCad files, Gerbers, generator scripts): [CC BY-NC-SA 4.0](hardware/LICENSE), **non-commercial**. You may build the board for yourself, change it and share it with credit and under the same licence. Selling boards, kits or radios built from it needs written permission (smulewsk@gmail.com).
 - **Libraries** keep their own licences, listed at the end of [LICENSE](LICENSE). Note the Helix AAC decoder (RealNetworks RPSL / RCSL) and BTstack (free on Raspberry Pi chips only).
 
 ## Support

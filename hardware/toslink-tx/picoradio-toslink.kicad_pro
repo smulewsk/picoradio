@@ -1,0 +1,40 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.2,
+        "min_track_width": 0.2,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_to_hole": 0.25
+      },
+      "track_widths": [
+        0.0,
+        0.5
+      ]
+    }
+  },
+  "meta": {
+    "filename": "picoradio-toslink.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.5,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      }
+    ],
+    "meta": {
+      "version": 3
+    }
+  },
+  "sheets": [
+    [
+      "3cb76444-cea7-403a-945c-0ea2e4887728",
+      "Root"
+    ]
+  ]
+}
