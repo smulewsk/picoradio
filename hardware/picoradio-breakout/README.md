@@ -13,7 +13,7 @@ The pin assignment is the firmware's (`include/config.h`), so no code changes ar
 | **J2 ENC2** | GND, S1 (GP5), S2 (GP6), KEY (GP7), +3V3 | |
 | **J3 DAC** | BCK (GP11), DATA (GP10), LRCK (GP9), GND, GND, +5V | PCM5102 module order; VCC from USB 5 V |
 | **J4 PWR** | +5V, +5V, GND, GND, +3V3, +3V3 | supply pins: +5V = Pico VBUS (USB), +3V3 = Pico 3V3(OUT), max ~300 mA |
-| **J5 EXP** | GP26, GP27, GP28, GP22, GP21, RUN | spare GPIOs; RUN to GND resets the Pico |
+| **J5 EXP** | GP26, GP27, GP28, GP22, GP21, RUN | spare GPIOs; RUN to GND resets the Pico. **GP21 = optical output** (TOSLINK transmitter DATA; its VCC and GND go to J4 PWR) |
 | **J6 MIC** | SD (GP20), WS (GP19), SCK (GP18), GND, VDD (+3V3), L/R (GND) | INMP441 |
 | **J7 TFT** | BL (GP12), CS (GP13), DC (GP14), RST (GP15), SDA (GP17), SCL (GP16), VCC (+3V3), GND | the ST7789 module's order reversed, for a straight cable |
 

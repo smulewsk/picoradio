@@ -20,6 +20,7 @@ typedef struct {
     /* fields added later go below: older saved settings simply lack them */
     char    ai_language[24];          /* "Polish", "English"... or "auto" */
     uint8_t ai_greet;                 /* say hello when AI mode starts */
+    uint8_t spdif;                    /* optical (S/PDIF) output on */
 } cfg_t;
 
 /* Loads the saved settings (or the defaults). Call once in main(), before the

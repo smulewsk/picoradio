@@ -199,6 +199,9 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin:18px 0 4px}
         <small>Gemini answers in this language. The instructions below shouldn't name another one.</small>
         <label>Greeting</label><div class="chk"><input id="c_greet" type="checkbox"><label for="c_greet">Say hello when AI mode starts</label></div>
         <label for="c_prompt">Instructions</label><textarea id="c_prompt"></textarea>
+        <h3>Audio</h3>
+        <label>Optical out</label><div class="chk"><input id="c_spdif" type="checkbox"><label for="c_spdif" id="c_spdiflbl">Optical output (S/PDIF)</label></div>
+        <small id="c_spdifhint">TOSLINK transmitter on the optical pin. Applies after a restart.</small>
         <h3>Stations</h3>
         <label>HTTPS</label><div class="chk"><input id="c_tls" type="checkbox"><label for="c_tls">Check station certificates</label></div>
       </div>
@@ -427,6 +430,10 @@ async function loadCfg() {
   if (c.lang && ![...ls.options].some(o => o.value === c.lang)) ls.add(new Option(c.lang, c.lang));   /* custom value */
   ls.value = c.lang || 'auto';
   $('c_greet').checked = c.greet !== false;
+  $('c_spdif').checked = !!c.spdif;
+  $('c_spdiflbl').textContent = 'Optical output (S/PDIF) on GP' + c.spdifpin;
+  $('c_spdifhint').textContent = 'TOSLINK transmitter: DATA to GP' + c.spdifpin + ', VCC to 3V3, GND. Applies after a restart.' +
+    (c.spdif !== c.spdifon ? (c.spdifon ? ' Running now.' : ' Not running yet: restart.') : (c.spdifon ? ' Running.' : ''));
   $('c_pass').value = ''; $('c_key').value = '';
   $('c_open').checked = !!c.open; $('c_pass').disabled = !!c.open; $('c_key').disabled = false;
   $('c_nokey').checked = false; $('c_nokeyrow').classList.toggle('hidden', !c.key_set);
@@ -457,7 +464,7 @@ $('cfgform').onsubmit = async e => {
   const f = {ssid: $('c_ssid').value.trim(), hostname: $('c_host').value.trim().toLowerCase(),
              btname: $('c_bt').value.trim(), model: $('c_model').value.trim(), voice: $('c_voice').value.trim(),
              prompt: $('c_prompt').value, lang: $('c_lang').value, greet: $('c_greet').checked ? '1' : '0',
-             tls: $('c_tls').checked ? '1' : '0'};
+             tls: $('c_tls').checked ? '1' : '0', spdif: $('c_spdif').checked ? '1' : '0'};
   if ($('c_open').checked) f.clearpass = '1';
   else if ($('c_pass').value) f.pass = $('c_pass').value;
   else if (!cfgData || !cfgData.pass_set) { cfgmsg('Enter the WiFi password, or tick "Open network".', false); return; }

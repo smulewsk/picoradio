@@ -5,6 +5,8 @@
  *   free_q  -> decoder fills -> full_q -> DMA IRQ plays -> free_q
  * When full_q is empty the DMA plays a block of silence (underrun),
  * so the I2S clocks never stop (PCM5102 would otherwise mute/pop).
+ * With the optical output on, every block also goes to spdif.c, and a
+ * buffer returns to free_q only when both outputs have played it.
  */
 #include <math.h>
 #include "audio_i2s.h"
@@ -15,6 +17,8 @@
 #include "hardware/irq.h"
 #include "hardware/clocks.h"
 #include "i2s.pio.h"
+#include "spdif.h"
+#include "cfg.h"
 
 #define SILENCE_FRAMES 256
 #define AUDIO_DMA_IRQ  DMA_IRQ_1
@@ -36,8 +40,7 @@ static void __isr audio_dma_irq(void) {
 
     BaseType_t woken = pdFALSE;
     if (s_playing) {
-        audio_buf_t *done = s_playing;
-        xQueueSendFromISR(s_free_q, &done, &woken);
+        audio_buf_done(s_playing, &woken);
         s_playing = NULL;
     }
     audio_buf_t *next;
@@ -46,17 +49,29 @@ static void __isr audio_dma_irq(void) {
         s_lvl_l = next->rms_l;
         s_lvl_r = next->rms_r;
         dma_channel_transfer_from_buffer_now(s_dma, next->data, next->frames);
+        next->refs = 1;
+        if (spdif_queue(next->data, next->frames, next)) next->refs = 2;
     } else {
         s_underruns++;
         s_lvl_l = s_lvl_r = 0;
         dma_channel_transfer_from_buffer_now(s_dma, s_silence, SILENCE_FRAMES);
+        spdif_queue(s_silence, SILENCE_FRAMES, NULL);
     }
     portYIELD_FROM_ISR(woken);
 }
 
+void audio_buf_done(audio_buf_t *b, BaseType_t *woken) {
+    if (b->refs > 1) { b->refs--; return; }
+    b->refs = 0;
+    xQueueSendFromISR(s_free_q, &b, woken);
+}
+
+bool audio_spdif_on(void) { return spdif_active(); }
+
 void audio_set_sample_rate(uint32_t sample_rate) {
     float div = (float)clock_get_hz(clk_sys) / (float)(sample_rate * 128u);   /* 4 PIO cycles per bit, 32 bits per frame */
     pio_sm_set_clkdiv(s_pio, s_sm, div);
+    spdif_set_rate(sample_rate);           /* same divider: both outputs in lockstep */
 }
 
 void audio_init(uint32_t sample_rate) {
@@ -91,6 +106,7 @@ void audio_init(uint32_t sample_rate) {
 
     pio_sm_set_enabled(s_pio, s_sm, true);
     dma_channel_start(s_dma);
+    if (cfg()->spdif) spdif_init(sample_rate);
 }
 
 audio_buf_t *audio_get_free(TickType_t timeout) {

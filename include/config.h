@@ -68,6 +68,12 @@ static const station_t STATIONS[] __attribute__((unused)) = {
 #define PIN_I2S_DATA    10   /* -> DATA / DIN */
 #define PIN_I2S_LRCK    9    /* -> LRCK / LCK (any pins, any order) */
 
+/* ---------- Optical output (S/PDIF, TOSLINK transmitter) ---------- */
+/* Plays the same audio as the DAC, as a digital optical signal. On/off on the
+ * web page (Settings -> Audio); this is the factory default. */
+#define PIN_SPDIF       21   /* -> DATA / DIN / IN of a TOSLINK transmitter (TOTX147, PLT133...) */
+#define SPDIF_ENABLE    0
+
 /* ---------- ST7789 2.25" 76x284 TFT (SPI1) ---------- */
 /* Driven by PIO, so any GPIOs work (in the module's pin order here). */
 #define PIN_TFT_BL      12   /* backlight (BL / BLK), -1 if tied high */

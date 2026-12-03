@@ -39,7 +39,7 @@ def pin_pos(name):
 
 # dark theme (like the web page)
 BG, PANEL, LINE, FG, DIM = '#0d0f14', '#171a22', '#2a2f3c', '#e8ebf2', '#8a93a6'
-COL = {'enc': '#ffb028', 'dac': '#3ce65a', 'tft': '#3ca8ff', 'mic': '#c58cff',
+COL = {'enc': '#ffb028', 'dac': '#3ce65a', 'tft': '#3ca8ff', 'mic': '#c58cff', 'opt': '#3ee0d0',
        '3V3': '#ff6b5e', '5V': '#ff4638', 'GND': '#b8bfcc'}
 
 out = []
@@ -157,6 +157,17 @@ mod_pin(mx0 + mw, my0 + 70, 'VDD', 'R', COL['mic']); net(mx0 + mw + 10, my0 + 70
 mod_pin(mx0 + mw, my0 + 100, 'GND', 'R', COL['mic']); net(mx0 + mw + 10, my0 + 100, 'GND')
 mod_pin(mx0 + mw, my0 + 130, 'L/R', 'R', COL['mic']); net(mx0 + mw + 10, my0 + 130, 'GND')
 
+# ---------------------------------------------------------------- optical out (right, between notes and mic)
+ox0, oy0, ow, oh = 900, 382, 210, 82
+module(ox0, oy0, ow, oh, 'TOSLINK transmitter', 'optical S/PDIF out (optional)', COL['opt'])
+oy = oy0 + 58
+mod_pin(ox0, oy, 'DATA', 'L', COL['opt'])
+tx, ty = pin_pos('GP21')
+line([(tx, ty), (780, ty), (780, oy), (ox0, oy)], COL['opt'])
+dot(tx, ty, COL['opt'])
+mod_pin(ox0 + ow, oy0 + 50, 'VCC', 'R', COL['opt']); net(ox0 + ow + 10, oy0 + 50, '3V3')
+mod_pin(ox0 + ow, oy0 + 70, 'GND', 'R', COL['opt']); net(ox0 + ow + 10, oy0 + 70, 'GND')
+
 # ---------------------------------------------------------------- TFT (bottom)
 tx0, ty0, tw, th = 300, 840, 600, 120
 tft_col = COL['tft']
@@ -180,7 +191,7 @@ for k, lab in enumerate(['VCC', 'GND']):
 
 # ---------------------------------------------------------------- power notes (right, top)
 nx, ny = 830, 100
-add(f'<rect x="{nx}" y="{ny}" width="320" height="250" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
+add(f'<rect x="{nx}" y="{ny}" width="320" height="270" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
 text(nx + 16, ny + 22, 'Power and notes', 14, 'start', 'bold')
 notes = [
     ('5V', 'Pico pin 40 (VBUS), from a good USB'),
@@ -192,18 +203,19 @@ notes = [
     ('BL', 'some displays light up on LOW:'),
     ('', 'TFT_BL_ACTIVE_LOW in config.h'),
     ('', 'Keep SCL / SDA wires short, GND next to them'),
+    ('OPT', 'TOTX147 / PLT133 type; some need 5V VCC'),
 ]
 for k, (lab, s) in enumerate(notes):
     y = ny + 50 + k * 22
     if lab in ('5V', '3V3', 'GND'): net(nx + 16, y, lab)
-    elif lab: text(nx + 30, y, lab, 12, 'middle', 'bold', COL['5V'] if lab != 'BL' else COL['tft'])
+    elif lab: text(nx + 30, y, lab, 12, 'middle', 'bold', COL['tft'] if lab == 'BL' else COL['opt'] if lab == 'OPT' else COL['5V'])
     text(nx + 66, y, s, 11.5, 'start', 'normal', FG)
 
 # legend
 lx, ly = 60, 650
-add(f'<rect x="{lx}" y="{ly}" width="250" height="118" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
+add(f'<rect x="{lx}" y="{ly}" width="250" height="142" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
 for k, (key, lab) in enumerate([('enc', 'encoders (KY-040)'), ('dac', 'DAC (audio out)'),
-                                ('tft', 'display'), ('mic', 'microphone')]):
+                                ('tft', 'display'), ('mic', 'microphone'), ('opt', 'optical out (S/PDIF)')]):
     y = ly + 22 + k * 24
     line([(lx + 16, y), (lx + 52, y)], COL[key], 4)
     text(lx + 64, y + 1, lab, 12)

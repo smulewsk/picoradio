@@ -47,6 +47,7 @@ add_executable(pico_radio
     src/main.c
     src/radio.c
     src/audio_i2s.c
+    src/spdif.c
     src/decoder.c
     src/net_stream.c
     src/st7789.c
@@ -107,6 +108,7 @@ set_property(SOURCE ${HELIX_PATH}/libhelix-aac/sbr.c APPEND PROPERTY
     COMPILE_DEFINITIONS "malloc=xmem_alloc;free=xmem_free")
 
 pico_generate_pio_header(pico_radio ${CMAKE_CURRENT_LIST_DIR}/src/i2s.pio)
+pico_generate_pio_header(pico_radio ${CMAKE_CURRENT_LIST_DIR}/src/spdif.pio)
 pico_generate_pio_header(pico_radio ${CMAKE_CURRENT_LIST_DIR}/src/mic_i2s.pio)
 pico_generate_pio_header(pico_radio ${CMAKE_CURRENT_LIST_DIR}/src/tft_spi.pio)
 

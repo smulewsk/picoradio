@@ -511,6 +511,8 @@ static void api_config_get(int fd) {
     JS("prompt", c.ai_prompt);
     JS("lang", c.ai_language);
     n += (size_t)snprintf(s_out + n, cap - n, ",\"greet\":%s", c.ai_greet ? "true" : "false");
+    n += (size_t)snprintf(s_out + n, cap - n, ",\"spdif\":%s,\"spdifpin\":%d,\"spdifon\":%s",
+                          c.spdif ? "true" : "false", PIN_SPDIF, audio_spdif_on() ? "true" : "false");
 #undef JS
     n += (size_t)snprintf(s_out + n, cap - n, ",\"tls\":%s,\"default\":%s,\"promptmax\":%d}",
                           c.tls_verify ? "true" : "false", cfg_is_default() ? "true" : "false", CFG_PROMPT_MAX - 1);
@@ -575,6 +577,7 @@ static void api_config_post(int fd, char *body) {
             else if (!strcmp(p, "clearkey")) clearkey = *v == '1';
             else if (!strcmp(p, "tls")) c.tls_verify = *v == '1';
             else if (!strcmp(p, "greet")) c.ai_greet = *v == '1';
+            else if (!strcmp(p, "spdif")) c.spdif = *v == '1';
         }
         p = amp ? amp + 1 : NULL;
     }
@@ -594,12 +597,12 @@ static void api_config_post(int fd, char *body) {
 
     bool restart = strcmp(c.wifi_ssid, old.wifi_ssid) || strcmp(c.wifi_pass, old.wifi_pass) ||
                    strcmp(c.hostname, old.hostname) ||
-                   strcmp(c.bt_name, old.bt_name);
+                   strcmp(c.bt_name, old.bt_name) || c.spdif != old.spdif;
     bool ai_changed = strcmp(c.gemini_key, old.gemini_key) || strcmp(c.gemini_model, old.gemini_model) ||
                       strcmp(c.gemini_voice, old.gemini_voice) || strcmp(c.ai_prompt, old.ai_prompt) ||
                       strcmp(c.ai_language, old.ai_language);
     if (!cfg_save(&c)) { cfg_reply(fd, false, "flash write failed", false); return; }
-    printf("[web] settings saved%s\n", restart ? " (restart to apply WiFi / names)" : "");
+    printf("[web] settings saved%s\n", restart ? " (restart to apply WiFi / names / optical output)" : "");
     if (ai_changed && g_radio.req_station == SOURCE_AI) radio_tune(SOURCE_AI);   /* new AI session */
     cfg_reply(fd, true, NULL, restart);
 }

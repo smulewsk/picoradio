@@ -7,6 +7,10 @@
  *
  * Both arrive through g_radio.mp3_stream. The active source is switched
  * only on a flush request, so the two formats never mix.
+ *
+ * With the optical output on, audio below 32 kHz (the 24 kHz AI voice, some
+ * low-bitrate stations) is upsampled 2x..6x to 44.1 / 48 kHz: optical
+ * receivers don't accept lower rates. The DAC then plays that rate too.
  */
 #include <string.h>
 #include <math.h>
@@ -34,12 +38,27 @@ static int      s_starve;
 static stream_fmt_t s_fmt = FMT_MP3;
 static uint32_t s_aac_kbps_x16;      /* smoothed AAC bitrate (x16) */
 
+static int s_up = 1;                 /* output samples per input sample */
+static int16_t s_last_l, s_last_r;   /* previous input sample, for the interpolation */
+
+/* integer factor that brings a low rate to 44.1 / 48 kHz (1 = leave it) */
+static int up_factor(uint32_t hz) {
+    if (!audio_spdif_on() || !hz || hz >= 32000) return 1;
+    if (48000 % hz == 0) return (int)(48000 / hz);
+    if (44100 % hz == 0) return (int)(44100 / hz);
+    return 1;
+}
+
 static void set_rate(uint32_t hz) {
-    if (hz && hz != s_cur_hz) {
-        s_cur_hz = hz;
-        audio_set_sample_rate(hz);
+    if (!hz) return;
+    int up = up_factor(hz);
+    uint32_t out = hz * (uint32_t)up;
+    if (out != s_cur_hz || up != s_up) {
+        s_cur_hz = out;
+        s_up = up;
+        audio_set_sample_rate(out);
     }
-    g_radio.sample_rate = s_cur_hz;
+    g_radio.sample_rate = hz;            /* the screen shows the stream's own rate */
 }
 
 /* per-source level trim (config.h TRIM_*_DB), Q15 */
@@ -73,25 +92,48 @@ static void apply_gain_stereo(uint32_t *frames, uint32_t n) {
     }
 }
 
-/* Interleaved int16 PCM -> I2S buffers (split into AUDIO_BUF_FRAMES blocks) */
+static void finish_buf(audio_buf_t *b, uint32_t n) {
+    b->frames = n;
+    measure(b);                             /* VU level before volume, after trim */
+    apply_gain_stereo(b->data, b->frames);
+    audio_submit(b);
+}
+
+/* Interleaved int16 PCM -> I2S buffers (split into AUDIO_BUF_FRAMES blocks),
+ * upsampled s_up times with linear interpolation when needed */
 static void emit_pcm(const int16_t *pcm, int frames, int channels) {
-    while (frames > 0) {
-        int n = frames > AUDIO_BUF_FRAMES ? AUDIO_BUF_FRAMES : frames;
-        audio_buf_t *b = audio_get_free(portMAX_DELAY);
-        if (channels == 2) {
-            for (int i = 0; i < n; i++)
-                b->data[i] = ((uint32_t)(uint16_t)pcm[2 * i + 1] << 16) | (uint16_t)pcm[2 * i];
-        } else {
-            for (int i = 0; i < n; i++)
-                b->data[i] = ((uint32_t)(uint16_t)pcm[i] << 16) | (uint16_t)pcm[i];
+    if (s_up == 1) {
+        while (frames > 0) {
+            int n = frames > AUDIO_BUF_FRAMES ? AUDIO_BUF_FRAMES : frames;
+            audio_buf_t *b = audio_get_free(portMAX_DELAY);
+            if (channels == 2) {
+                for (int i = 0; i < n; i++)
+                    b->data[i] = ((uint32_t)(uint16_t)pcm[2 * i + 1] << 16) | (uint16_t)pcm[2 * i];
+            } else {
+                for (int i = 0; i < n; i++)
+                    b->data[i] = ((uint32_t)(uint16_t)pcm[i] << 16) | (uint16_t)pcm[i];
+            }
+            finish_buf(b, (uint32_t)n);
+            pcm += n * channels;
+            frames -= n;
         }
-        b->frames = (uint32_t)n;
-        measure(b);                             /* VU level before volume, after trim */
-        apply_gain_stereo(b->data, b->frames);
-        audio_submit(b);
-        pcm += n * channels;
-        frames -= n;
+        return;
     }
+    audio_buf_t *b = NULL;
+    uint32_t n = 0;
+    for (int i = 0; i < frames; i++) {
+        int16_t l = pcm[i * channels], r = channels == 2 ? pcm[i * 2 + 1] : l;
+        for (int k = 1; k <= s_up; k++) {
+            int16_t ol = (int16_t)(s_last_l + (l - s_last_l) * k / s_up);
+            int16_t orr = (int16_t)(s_last_r + (r - s_last_r) * k / s_up);
+            if (!b) { b = audio_get_free(portMAX_DELAY); n = 0; }
+            b->data[n++] = ((uint32_t)(uint16_t)orr << 16) | (uint16_t)ol;
+            if (n == AUDIO_BUF_FRAMES) { finish_buf(b, n); b = NULL; }
+        }
+        s_last_l = l;
+        s_last_r = r;
+    }
+    if (b) finish_buf(b, n);
 }
 
 static void consume(size_t n) {
@@ -215,17 +257,35 @@ static void pcm_step(bool realtime) {
     set_rate(g_radio.pcm_sample_rate);
 
     audio_buf_t *b = audio_get_free(portMAX_DELAY);
-    size_t n = xStreamBufferReceive(g_radio.mp3_stream, b->data, sizeof b->data, pdMS_TO_TICKS(50));
+    /* upsampling: read 1/s_up of a buffer into its end, then expand forwards in
+     * place (each input frame is read before its outputs can overwrite it) */
+    uint32_t cap = AUDIO_BUF_FRAMES / (uint32_t)s_up;          /* 1152 divides by 2, 3, 4, 6 */
+    uint32_t *in = b->data + (AUDIO_BUF_FRAMES - cap);
+    size_t n = xStreamBufferReceive(g_radio.mp3_stream, in, cap * 4, pdMS_TO_TICKS(50));
     uint32_t frames = (uint32_t)(n / 4);
     if (frames == 0) {
         audio_release(b);
         s_playing = false;                    /* paused or underrun: rebuffer */
         return;
     }
-    b->frames = frames;
-    measure(b);                             /* VU level before volume, after trim */
-    apply_gain_stereo(b->data, frames);
-    audio_submit(b);
+    if (s_up > 1) {
+        uint32_t o = 0;
+        for (uint32_t i = 0; i < frames; i++) {
+            uint32_t f = in[i];
+            int16_t l = (int16_t)(f & 0xFFFF), r = (int16_t)(f >> 16);
+            for (int k = 1; k <= s_up; k++) {
+                int16_t ol = (int16_t)(s_last_l + (l - s_last_l) * k / s_up);
+                int16_t orr = (int16_t)(s_last_r + (r - s_last_r) * k / s_up);
+                b->data[o++] = ((uint32_t)(uint16_t)orr << 16) | (uint16_t)ol;
+            }
+            s_last_l = l;
+            s_last_r = r;
+        }
+        frames = o;
+    } else if (in != b->data) {
+        memmove(b->data, in, frames * 4);
+    }
+    finish_buf(b, frames);
 }
 
 /* ---------------- task ---------------- */
@@ -244,6 +304,7 @@ void decoder_task(void *arg) {
             aac_close();                       /* give ~80 KB back (AI needs it for TLS) */
             s_aac_kbps_x16 = 0;
             s_playing = false;
+            s_last_l = s_last_r = 0;
             g_radio.buffer_pct = 0;
             source = g_radio.source;
             g_radio.codec = CODEC_NONE;

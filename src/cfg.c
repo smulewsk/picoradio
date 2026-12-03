@@ -110,6 +110,7 @@ static void defaults(cfg_t *c) {
     c->tls_verify = RADIO_TLS_VERIFY;
     set(c->ai_language, sizeof c->ai_language, AI_LANGUAGE);
     c->ai_greet = AI_GREETING;
+    c->spdif = SPDIF_ENABLE;
 }
 
 /* flash writes, retried while the FreeRTOS heap is short (see ota.c) */

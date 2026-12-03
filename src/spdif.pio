@@ -1,0 +1,23 @@
+; S/PDIF (optical TOSLINK) transmitter.
+; The CPU does the biphase-mark coding (spdif_enc.h); the PIO only shifts the
+; cells out, one per cycle. 64 cells per subframe x 2 subframes = 128 cycles per
+; frame, the same as i2s.pio, so both run from the same clock divider and stay
+; in lockstep.
+
+.program spdif
+.wrap_target
+    out pins, 1
+.wrap
+
+% c-sdk {
+static inline void spdif_program_init(PIO pio, uint sm, uint offset, uint pin) {
+    pio_sm_config c = spdif_program_get_default_config(offset);
+    sm_config_set_out_pins(&c, pin, 1);
+    sm_config_set_out_shift(&c, false, true, 32);      /* MSB first, autopull */
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+    pio_sm_set_pins_with_mask(pio, sm, 0, 1u << pin);   /* idle low */
+    pio_sm_init(pio, sm, offset, &c);
+}
+%}
